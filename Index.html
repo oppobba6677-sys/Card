@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สวัสดีปีใหม่ 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: #0f172a;
+            overflow: hidden;
+            color: white;
+            margin: 0;
+            height: 100vh;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Snow Animation Canvas */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Fireworks Canvas */
+        #fwCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 1.5rem;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Card Flip Animation */
+        .card-container {
+            perspective: 1000px;
+            width: 340px;
+            height: 480px;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+        .card-front {
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+            border: 4px solid #fde047;
+            z-index: 2;
+        }
+        .card-back {
+            background: #000;
+            color: white;
+            transform: rotateY(180deg);
+            border: 4px solid #fde047;
+            overflow: hidden;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+            background: rgba(0,0,0,0.4);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(4px);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 15px rgba(253, 224, 71, 0.8);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center">
+
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Header -->
+    <div class="z-10 text-center mb-8">
+        <h1 class="text-6xl md:text-8xl font-serif text-yellow-400 glow-text mb-2">2026</h1>
+        <p class="text-xl md:text-2xl text-gray-300 tracking-widest uppercase">Happy New Year</p>
+    </div>
+
+    <!-- Interactive Card -->
+    <div class="card-container z-10">
+        <div class="card-inner" id="giftCard">
+            <!-- Card Front -->
+            <div class="card-front">
+                <div class="text-7xl mb-6 floating">🎁</div>
+                <h2 class="text-2xl font-bold text-yellow-300 mb-2">แตะเพื่อเปิดการ์ด</h2>
+                <p class="text-red-100 text-sm opacity-80 italic">A Special Wish for You</p>
+                <div class="absolute bottom-8 w-full px-12">
+                    <div class="h-1 w-full bg-yellow-400 opacity-40 rounded"></div>
+                </div>
+            </div>
+
+            <!-- Card Back -->
+            <div class="card-back">
+                <canvas id="fwCanvas"></canvas>
+                <div class="card-content">
+                    <div class="text-4xl mb-2">🎆</div>
+                    <h2 class="text-3xl font-bold text-yellow-400 mb-4 font-serif">2026</h2>
+                    <h3 class="text-xl font-bold text-white mb-4">สวัสดีปีใหม่</h3>
+                    <p class="text-gray-200 text-sm leading-relaxed mb-6">
+                        ขอให้ปี 2026 เป็นปีที่เต็มไปด้วยรอยยิ้ม
+                        มีความสุขในทุกช่วงเวลา สุขภาพร่างกายแข็งแรง
+                        และประสบความสำเร็จในทุกสิ่งที่ปรารถนาครับ!
+                    </p>
+                    <div class="text-xs font-semibold text-yellow-500/80 uppercase tracking-tighter">- Best Wishes -</div>
+                    <button class="mt-8 px-5 py-2 border border-yellow-500/50 text-yellow-400 rounded-full text-xs hover:bg-yellow-500 hover:text-black transition duration-300" onclick="event.stopPropagation(); flipCard()">
+                        ปิดการ์ด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Music Control -->
+    <div class="fixed bottom-6 right-6 z-20">
+        <button id="musicToggle" class="bg-white/10 backdrop-blur-md p-4 rounded-full border border-white/20 hover:bg-white/30 transition shadow-lg">
+            <span id="musicIcon" class="text-xl">🔇</span>
+        </button>
+    </div>
+    
+    <!-- New Year Music -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/11/Auld-Lang-Syne.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let isCardOpened = false;
+
+        // 1. Snow Effect
+        const snowCanvas = document.getElementById('snowCanvas');
+        const sCtx = snowCanvas.getContext('2d');
+        let sWidth, sHeight, snowflakes = [];
+
+        function initSnow() {
+            sWidth = window.innerWidth;
+            sHeight = window.innerHeight;
+            snowCanvas.width = sWidth;
+            snowCanvas.height = sHeight;
+            snowflakes = [];
+            for (let i = 0; i < 100; i++) {
+                snowflakes.push({
+                    x: Math.random() * sWidth,
+                    y: Math.random() * sHeight,
+                    r: Math.random() * 3 + 1,
+                    d: Math.random() * 1
+                });
+            }
+        }
+
+        function animateSnow() {
+            sCtx.clearRect(0, 0, sWidth, sHeight);
+            sCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            sCtx.beginPath();
+            snowflakes.forEach(p => {
+                sCtx.moveTo(p.x, p.y);
+                sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2, true);
+                p.y += Math.cos(p.d) + 1 + p.r / 2;
+                p.x += Math.sin(p.d) * 1;
+                if (p.y > sHeight) { p.y = -10; p.x = Math.random() * sWidth; }
+            });
+            sCtx.fill();
+            requestAnimationFrame(animateSnow);
+        }
+
+        // 2. Fireworks Effect
+        const fwCanvas = document.getElementById('fwCanvas');
+        const fCtx = fwCanvas.getContext('2d');
+        let particles = [];
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 6 };
+                this.alpha = 1;
+                this.friction = 0.95;
+            }
+            draw() {
+                fCtx.save();
+                fCtx.globalAlpha = this.alpha;
+                fCtx.beginPath();
+                fCtx.arc(this.x, this.y, 2, 0, Math.PI * 2, false);
+                fCtx.fillStyle = this.color;
+                fCtx.fill();
+                fCtx.restore();
+            }
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function createFirework() {
+            if (!isCardOpened) return;
+            const x = Math.random() * fwCanvas.width;
+            const y = Math.random() * (fwCanvas.height * 0.5);
+            const color = `hsl(${Math.random() * 360}, 60%, 60%)`;
+            for (let i = 0; i < 35; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animateFireworks() {
+            fCtx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            fCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+            
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+
+            if (isCardOpened && Math.random() < 0.06) createFirework();
+            requestAnimationFrame(animateFireworks);
+        }
+
+        // 3. Logic & Events
+        const card = document.getElementById('giftCard');
+        function flipCard() {
+            card.classList.toggle('is-flipped');
+            isCardOpened = card.classList.contains('is-flipped');
+            if (isCardOpened) {
+                for(let k=0; k<4; k++) setTimeout(createFirework, k*300);
+            }
+        }
+        card.addEventListener('click', flipCard);
+
+        const musicBtn = document.getElementById('musicToggle');
+        const musicIcon = document.getElementById('musicIcon');
+        const audio = document.getElementById('bgMusic');
+        let isPlaying = false;
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                musicIcon.textContent = '🔇';
+            } else {
+                audio.play().catch(() => {});
+                musicIcon.textContent = '🔊';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        window.addEventListener('resize', initSnow);
+        initSnow();
+        fwCanvas.width = 340;
+        fwCanvas.height = 480;
+        animateSnow();
+        animateFireworks();
+    </script>
+</body>
+</html>
